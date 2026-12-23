@@ -69,17 +69,14 @@ RUN set -ex; \
     cp geosite.dat /usr/local/share/v2raya/LoyalsoldierSite.dat; \
     cd /tmp/upstream; \
     \
-    # 5) Verify installed binaries and clean up build artifacts \
+    # 5) Verify installed binaries \
     /usr/local/bin/v2ray version; \
     /usr/local/bin/xray version; \
-    /usr/bin/v2raya --version; \
-    rm -rf /tmp/upstream
+    /usr/bin/v2raya --version
 
 COPY rootfs /
 
-RUN chmod +x /etc/s6-overlay/s6-rc.d/init-v2raya/run \
-             /etc/s6-overlay/s6-rc.d/v2raya/run \
-             /etc/s6-overlay/s6-rc.d/v2raya/finish
+RUN chmod +x /etc/s6-overlay/s6-rc.d/*/run /etc/s6-overlay/s6-rc.d/*/finish
 
 LABEL \
     org.opencontainers.image.title="Home Assistant Add-on: HAOS Turbo (haos_turbo)" \
