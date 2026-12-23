@@ -68,10 +68,10 @@ RUN set -ex; \
     cp geosite.dat /usr/local/share/v2raya/LoyalsoldierSite.dat; \
     cd /tmp/upstream; \
     \
-    # 5) Verify installed binaries \
+    # 5) Verify installed binaries (v2raya v2.2.7.5 has a broken --version flag) \
     /usr/local/bin/v2ray version; \
     /usr/local/bin/xray version; \
-    /usr/bin/v2raya --version
+    test -x /usr/bin/v2raya
 
 COPY rootfs /
 
