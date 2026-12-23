@@ -61,8 +61,7 @@ RUN set -ex; \
     # 4) Rule data from https://github.com/v2rayA/dist-v2ray-rules-dat (tag ${RULES_REF}) \
     curl -fsSL --retry 3 --retry-delay 2 -o rules.tar.gz "https://codeload.github.com/v2rayA/dist-v2ray-rules-dat/tar.gz/refs/tags/${RULES_REF}"; \
     tar -xzf rules.tar.gz; \
-    rules_dir="$(tar -tzf rules.tar.gz | head -1 | cut -d/ -f1)"; \
-    cd "${rules_dir}"; \
+    cd "dist-v2ray-rules-dat-${RULES_REF}"; \
     [ "$(sha256sum geoip.dat | awk '{print $1}')" = "$(awk '{print $1}' geoip.dat.sha256sum)" ]; \
     [ "$(sha256sum geosite.dat | awk '{print $1}')" = "$(awk '{print $1}' geosite.dat.sha256sum)" ]; \
     install -m644 geoip.dat geosite.dat /usr/local/share/v2raya/; \
