@@ -2,7 +2,7 @@
 image: "ghcr.io/g-poppy/hass-add-on-for-v2ray/haos_turbo"
 # Maintained fork of https://gitlab.com/hassio4/addons (original author inactive).
 # Builds locally from Dockerfile — see versions.env for upstream component versions.
-version: "3.0.0"
+version: "3.0.2"
 slug: haos_turbo
 name: HAOS加速器
 description: Home Assistant系统加速器（v2rayA + 最新版 v2ray-core / Xray-core）
@@ -23,6 +23,9 @@ map:
   - share:rw
   - ssl:rw
 udev: true
+kernel_modules: true
+devices:
+  - /dev/net/tun
 ports_description:
   2017/tcp: "v2rayA Web UI port"
 webui: "http://[HOST]:[PORT:2017]/"
