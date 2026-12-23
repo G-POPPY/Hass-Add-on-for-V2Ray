@@ -1,0 +1,36 @@
+name: Update upstream versions
+
+on:
+  schedule:
+    - cron: "0 2 * * 1" # Every Monday 02:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check latest upstream releases
+        run: bash scripts/update-versions.sh
+
+      - name: Open pull request if versions changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore: update upstream versions"
+          title: "chore: update v2ray / Xray / rules versions"
+          body: |
+            Automated check of upstream releases:
+            - v2fly/v2ray-core
+            - XTLS/Xray-core
+            - v2rayA/v2rayA (v2.2.7.x line)
+            - v2rayA/dist-v2ray-rules-dat
+
+            Check `versions.env` and `CHANGELOG.md`, then merge.
+          branch: automation/update-upstream
+          delete-branch: true

@@ -1,4 +1,5 @@
 ---
+image: "ghcr.io/g-poppy/hass-add-on-for-v2ray/haos_turbo"
 # Maintained fork of https://gitlab.com/hassio4/addons (original author inactive).
 # Builds locally from Dockerfile — see versions.env for upstream component versions.
 version: "3.0.0"

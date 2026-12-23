@@ -1,0 +1,91 @@
+name: Build add-on (GHCR)
+
+# Builds a multi-arch (amd64 + aarch64) image and publishes it to GHCR.
+# Enable/disable via IMAGE_PREFIX in versions.env + scripts/sync-addons.sh.
+# First run: make the GHCR package public in GitHub > Packages > package > Change visibility.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "versions.env"
+      - "scripts/Dockerfile.tmpl"
+      - "haos_turbo/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+      registry_prefix: ${{ steps.check.outputs.registry_prefix }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: check
+        run: |
+          prefix=$(sed -n -E 's|^IMAGE_PREFIX=[[:space:]]*||p' versions.env | tr '[:upper:]' '[:lower:]')
+          version=$(sed -n -E 's/^version: "?([^"]+)"?/\1/p' haos_turbo/config.yaml)
+          if [[ -n "${prefix}" ]] && grep -q '^image:' haos_turbo/config.yaml; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "IMAGE_PREFIX is empty; the add-on builds locally on the HA device. Skipping."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "registry_prefix=${prefix}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.enabled == 'true'
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            os: ubuntu-24.04-arm
+          - arch: amd64
+            os: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and push ${{ matrix.arch }} image
+        uses: home-assistant/builder/actions/build-image@2026.09.0
+        with:
+          arch: ${{ matrix.arch }}
+          container-registry-password: ${{ secrets.GITHUB_TOKEN }}
+          context: "./haos_turbo"
+          image: ${{ needs.check.outputs.registry_prefix }}/haos_turbo
+          image-tags: |
+            ${{ needs.check.outputs.version }}
+            latest
+          push: true
+          version: ${{ needs.check.outputs.version }}
+
+  manifest:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      packages: write
+    steps:
+      - uses: home-assistant/builder/actions/publish-multi-arch-manifest@2026.09.0
+        with:
+          architectures: "aarch64,amd64"
+          container-registry-password: ${{ secrets.GITHUB_TOKEN }}
+          image-name: haos_turbo
+          image-tags: |
+            ${{ needs.check.outputs.version }}
+            latest
+          registry-prefix: ${{ needs.check.outputs.registry_prefix }}
