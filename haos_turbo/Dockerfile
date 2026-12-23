@@ -15,12 +15,13 @@ ARG RULES_REF=202612152204
 ENV V2RAY_LOCATION_ASSET=/usr/local/share/v2raya \
     XRAY_LOCATION_ASSET=/usr/local/share/v2raya
 
-RUN set -eux; \
+RUN set -ex; \
     apk add --no-cache unzip iproute2 iptables iptables-legacy nftables tzdata ca-certificates; \
     mkdir -p /usr/local/share/v2raya /tmp/upstream; \
     cd /tmp/upstream; \
-    case "${TARGETARCH}" in \
-      amd64) \
+    arch="${TARGETARCH:-${BUILD_ARCH:-amd64}}"; \
+    case "${arch}" in \
+      amd64|x86_64) \
         v2ray_arch="64"; \
         xray_arch="64"; \
         v2raya_arch="x64"; \
@@ -28,7 +29,7 @@ RUN set -eux; \
         xray_sha512="de328f3817ff31c50c3b89fe249185e06c63e6823d03f96bd053d5f27a94eb24d722465c469283b75ac1abc740d15341ae7d652f0b1af7a4cbd59b06d512e06c"; \
         v2raya_sha256="33bc1f4eee0f21b06a8e1393b306683b621233c3123f2ba9d7f4050ce7d55d33"; \
         ;; \
-      arm64) \
+      arm64|aarch64) \
         v2ray_arch="arm64-v8a"; \
         xray_arch="arm64-v8a"; \
         v2raya_arch="arm64"; \
@@ -36,33 +37,34 @@ RUN set -eux; \
         xray_sha512="98859ccdc37acc2aab5045257ed2ac2756c832585484992a26363cc5b476130081e3f484effc5365eecbc417d5faa1835651434e602dbbd2ae9c47700437d274"; \
         v2raya_sha256="1dfff1615231c9ed10598419c933ffffcc939062f12c1801fc852c4d0c6728b4"; \
         ;; \
-      *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
+      *) echo "Unsupported architecture: ${arch}" >&2; exit 1 ;; \
     esac; \
     \
     # 1) v2fly/v2ray-core (official release, sha512 verified) \
-    curl -fsSL -o v2ray.zip "https://github.com/v2fly/v2ray-core/releases/download/${V2RAY_CORE_VERSION}/v2ray-linux-${v2ray_arch}.zip"; \
-    printf '%s  v2ray.zip\n' "${v2ray_sha512}" | sha512sum -c -; \
+    curl -fsSL --retry 3 --retry-delay 2 -o v2ray.zip "https://github.com/v2fly/v2ray-core/releases/download/${V2RAY_CORE_VERSION}/v2ray-linux-${v2ray_arch}.zip"; \
+    [ "$(sha512sum v2ray.zip | awk '{print $1}')" = "${v2ray_sha512}" ]; \
     unzip -qo v2ray.zip -d v2ray; \
     install -m755 v2ray/v2ray /usr/local/bin/v2ray; \
     \
     # 2) XTLS/Xray-core (official release, sha512 verified) \
-    curl -fsSL -o xray.zip "https://github.com/XTLS/Xray-core/releases/download/${XRAY_CORE_VERSION}/Xray-linux-${xray_arch}.zip"; \
-    printf '%s  xray.zip\n' "${xray_sha512}" | sha512sum -c -; \
+    curl -fsSL --retry 3 --retry-delay 2 -o xray.zip "https://github.com/XTLS/Xray-core/releases/download/${XRAY_CORE_VERSION}/Xray-linux-${xray_arch}.zip"; \
+    [ "$(sha512sum xray.zip | awk '{print $1}')" = "${xray_sha512}" ]; \
     unzip -qo xray.zip -d xray; \
     install -m755 xray/xray /usr/local/bin/xray; \
     \
     # 3) v2rayA web UI (v2.2.7.x line: selects external v2ray/xray via --v2ray-bin) \
     v2raya_ver="${V2RAYA_VERSION#v}"; \
-    curl -fsSL -o v2raya "https://github.com/v2rayA/v2rayA/releases/download/${V2RAYA_VERSION}/v2raya_linux_${v2raya_arch}_${v2raya_ver}"; \
-    printf '%s  v2raya\n' "${v2raya_sha256}" | sha256sum -c -; \
+    curl -fsSL --retry 3 --retry-delay 2 -o v2raya "https://github.com/v2rayA/v2rayA/releases/download/${V2RAYA_VERSION}/v2raya_linux_${v2raya_arch}_${v2raya_ver}"; \
+    [ "$(sha256sum v2raya | awk '{print $1}')" = "${v2raya_sha256}" ]; \
     install -m755 v2raya /usr/bin/v2raya; \
     \
     # 4) Rule data from https://github.com/v2rayA/dist-v2ray-rules-dat (tag ${RULES_REF}) \
-    curl -fsSL -o rules.tar.gz "https://codeload.github.com/v2rayA/dist-v2ray-rules-dat/tar.gz/refs/tags/${RULES_REF}"; \
+    curl -fsSL --retry 3 --retry-delay 2 -o rules.tar.gz "https://codeload.github.com/v2rayA/dist-v2ray-rules-dat/tar.gz/refs/tags/${RULES_REF}"; \
     tar -xzf rules.tar.gz; \
-    cd "dist-v2ray-rules-dat-${RULES_REF}"; \
-    awk '{print $1 "  geoip.dat"}' geoip.dat.sha256sum | sha256sum -c -; \
-    awk '{print $1 "  geosite.dat"}' geosite.dat.sha256sum | sha256sum -c -; \
+    rules_dir="$(tar -tzf rules.tar.gz | head -1 | cut -d/ -f1)"; \
+    cd "${rules_dir}"; \
+    [ "$(sha256sum geoip.dat | awk '{print $1}')" = "$(awk '{print $1}' geoip.dat.sha256sum)" ]; \
+    [ "$(sha256sum geosite.dat | awk '{print $1}')" = "$(awk '{print $1}' geosite.dat.sha256sum)" ]; \
     install -m644 geoip.dat geosite.dat /usr/local/share/v2raya/; \
     cp geosite.dat /usr/local/share/v2raya/LoyalsoldierSite.dat; \
     cd /tmp/upstream; \
