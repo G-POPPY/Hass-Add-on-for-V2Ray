@@ -1,0 +1,38 @@
+---
+configuration:
+  bin_app:
+    name: Core binary
+    description: >-
+      Select v2ray-core or xray-core (both latest release) as the proxy core.
+  tun_config:
+    name: Config version (legacy)
+    description: >-
+      Kept for backward compatibility; configure transparent proxy in the v2rayA Web UI.
+  proxy_domains:
+    name: Proxied domains (legacy)
+    description: >-
+      Kept for backward compatibility; set routing rules in the v2rayA Web UI (RoutingA).
+  direct_domains:
+    name: Direct domains (legacy)
+    description: >-
+      Kept for backward compatibility; set routing rules in the v2rayA Web UI (RoutingA).
+  proxy_ipcidr:
+    name: Proxied IPs/CIDR (legacy)
+    description: >-
+      Kept for backward compatibility; set routing rules in the v2rayA Web UI (RoutingA).
+  direct_ipcidr:
+    name: Direct IPs/CIDR (legacy)
+    description: >-
+      Kept for backward compatibility; set routing rules in the v2rayA Web UI (RoutingA).
+  logger_disable:
+    name: Reduce logging
+    description: >-
+      Set v2rayA log level to error to save disk space. Disable for troubleshooting.
+  clear_mode:
+    name: Clear user data
+    description: >-
+      Delete v2rayA config and account data on every start (irreversible).
+  dns_parsing:
+    name: DNS mode (legacy)
+    description: >-
+      Kept for backward compatibility; configure DNS in the v2rayA Web UI.

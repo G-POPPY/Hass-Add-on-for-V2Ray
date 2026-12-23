@@ -1,0 +1,54 @@
+#!/command/with-contenv bashio
+set -e
+
+config_dir="/data/v2raya"
+env_dir="/var/run/s6/container_environment"
+
+mkdir -p "${config_dir}" "${env_dir}"
+
+# Select the core binary requested by the add-on option "bin_app".
+bin_app="$(bashio::config 'bin_app')"
+if [[ -z "${bin_app}" || "${bin_app}" == "null" ]]; then
+  bin_app="v2ray-core"
+fi
+case "${bin_app}" in
+  v2ray-core) v2ray_bin="/usr/local/bin/v2ray" ;;
+  xray-core)  v2ray_bin="/usr/local/bin/xray" ;;
+  *)
+    bashio::log.error "Unsupported bin_app: ${bin_app}"
+    exit 1
+    ;;
+esac
+
+# "clear_mode": wipe v2rayA user data on every start.
+if [[ "$(bashio::config 'clear_mode')" == "true" ]]; then
+  bashio::log.warning "clear_mode is enabled, removing ${config_dir}"
+  rm -rf "${config_dir}"
+  mkdir -p "${config_dir}"
+fi
+
+# "logger_disable": reduce v2rayA log verbosity.
+if [[ "$(bashio::config 'logger_disable')" == "true" ]]; then
+  log_level="error"
+else
+  log_level="info"
+fi
+
+# Legacy options kept for backward compatibility with the original add-on config.
+# v2rayA manages transparent proxy / routing rules through its own Web UI (RoutingA).
+if [[ -f /data/options.json ]] && jq -e '
+  (.proxy_domains // [] | length > 0) or
+  (.direct_domains // [] | length > 0) or
+  (.proxy_ipcidr // [] | length > 0) or
+  (.direct_ipcidr // [] | length > 0) or
+  (.tun_config != null and .tun_config != "v1") or
+  (.dns_parsing != null and .dns_parsing != "doh")
+' /data/options.json >/dev/null; then
+  bashio::log.warning "Legacy routing/tun/dns options are kept for config compatibility; set rules in the v2rayA Web UI (RoutingA). See DOCS.md."
+fi
+
+echo -n "${v2ray_bin}" > "${env_dir}/V2RAY_BIN"
+echo -n "${log_level}"  > "${env_dir}/V2RAYA_LOG_LEVEL"
+
+bashio::log.info "Core: ${bin_app} (${v2ray_bin})"
+bashio::log.info "Rule data: /usr/local/share/v2raya (v2rayA/dist-v2ray-rules-dat)"

@@ -1,0 +1,38 @@
+---
+configuration:
+  bin_app:
+    name: 后台内核
+    description: >-
+      选择 v2ray-core 或 xray-core 作为代理内核（均为最新版）。
+  tun_config:
+    name: 配置版本（兼容旧版）
+    description: >-
+      原作者私有选项，保留以兼容旧配置；透明代理模式请在 v2rayA Web UI 中设置。
+  proxy_domains:
+    name: 升速域名（兼容旧版）
+    description: >-
+      保留以兼容旧配置；分流规则请在 v2rayA Web UI 的 RoutingA 中设置。
+  direct_domains:
+    name: 直连域名（兼容旧版）
+    description: >-
+      保留以兼容旧配置；分流规则请在 v2rayA Web UI 的 RoutingA 中设置。
+  proxy_ipcidr:
+    name: 升速IP(CIDR)（兼容旧版）
+    description: >-
+      保留以兼容旧配置；分流规则请在 v2rayA Web UI 的 RoutingA 中设置。
+  direct_ipcidr:
+    name: 直连IP(CIDR)（兼容旧版）
+    description: >-
+      保留以兼容旧配置；分流规则请在 v2rayA Web UI 的 RoutingA 中设置。
+  logger_disable:
+    name: 关闭部分日志
+    description: >-
+      开启后降低 v2rayA 日志级别（error），减少磁盘占用；调试时请关闭。
+  clear_mode:
+    name: 清除用户数据
+    description: >-
+      每次启动自动清空 v2rayA 配置与账号数据（注意：不可恢复）。
+  dns_parsing:
+    name: DNS解析模式（兼容旧版）
+    description: >-
+      原作者私有选项，保留以兼容旧配置；DNS 设置请在 v2rayA Web UI 中调整。

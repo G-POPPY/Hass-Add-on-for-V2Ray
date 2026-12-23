@@ -1,0 +1,9 @@
+#!/command/with-contenv bashio
+bashio::log.info "Starting v2rayA (Web UI on port 2017) with core: ${V2RAY_BIN:-/usr/local/bin/v2ray}"
+exec /usr/bin/v2raya \
+  --address 0.0.0.0:2017 \
+  --v2ray-bin "${V2RAY_BIN:-/usr/local/bin/v2ray}" \
+  --v2ray-assetsdir /usr/local/share/v2raya \
+  --config /data/v2raya \
+  --log-level "${V2RAYA_LOG_LEVEL:-info}" \
+  --core-startup-timeout 30
